@@ -63,7 +63,7 @@ function headerHtml() {
         <div class="wrap nav-inner">
             <a href="index.html" class="brand" aria-label="Vamsee, home"${current('home')}>
                 <span class="brand-logo" aria-hidden="true">1C</span>
-                <span class="brand-issue">Issue #01<br>Backend &amp; ink</span>
+                <span class="brand-issue">Issue #01<br>Backend developer</span>
             </a>
             <nav class="nav-links" aria-label="Primary">${links}</nav>
             <div class="nav-actions">
@@ -105,7 +105,7 @@ function footerHtml() {
             ${pager}
             ${cta}
             <div class="footer-bottom">
-                <p>&copy; 2026 Vamsee &middot; Written, drawn &amp; coded by hand.</p>
+                <p>&copy; 2026 Vamsee &middot; Designed &amp; coded by hand.</p>
                 <div class="socials">${socialLinks()}</div>
             </div>
         </div>
