@@ -11,7 +11,7 @@ const PAGES = [
     { id: 'art', href: 'art.html', label: 'Art', ch: 'Ch. 3' },
     { id: 'blog', href: 'blog.html', label: 'Blog', ch: 'Ch. 4' },
     { id: 'skills', href: 'skills.html', label: 'Skills', ch: 'Ch. 5' },
-    { id: 'education', href: 'education.html', label: 'Education', ch: 'Ch. 0' },
+    { id: 'education', href: 'education.html', label: 'Education', ch: 'Ch. 6' },
     { id: 'contact', href: 'contact.html', label: 'Contact', ch: 'Last page' },
 ];
 

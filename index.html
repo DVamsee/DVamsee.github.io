@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <!-- Served under a sub-path (e.g. /me): without a trailing slash the browser treats "me" as a file, so relative
+         links like "experience.html" resolve to the site root. Add the slash in place (no reload) before any relative URL is parsed. -->
+    <script>(function(l){var p=l.pathname;if(!/\/$/.test(p)&&!/\.[a-z0-9]+$/i.test(p))history.replaceState(null,'',p+'/'+l.search+l.hash)})(location)</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Vamsee — backend developer at Shipsy building microservices, REST APIs and data pipelines for enterprise logistics, and an artist who draws in ink.">
     <meta name="theme-color" content="#F1F2EE">
@@ -165,7 +168,7 @@
                 </a>
                 <a href="education.html" class="panel chapter c-6 pop">
                     <div class="ht ht-bottom" aria-hidden="true"></div>
-                    <span class="cap tl">Chapter 0</span>
+                    <span class="cap tl">Chapter 6</span>
                     <div><h3 class="display">Origins</h3><p>B.Tech in Computer Science and Engineering, SIETK &mdash; CGPA 9.36.</p></div>
                     <span class="go"><span class="lettering quiet" style="font-size:.8rem">Education</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></span>
                 </a>

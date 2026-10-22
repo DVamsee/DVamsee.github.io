@@ -645,7 +645,7 @@ strong, b { color: var(--ink); font-weight: 700; }
    ========================================================================== */
 .role-panel { padding-top: clamp(58px, 5vw, 66px); display: flex; flex-direction: column; }
 .role-head { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
-.logo-chip { width: 64px; height: 64px; flex: none; border: var(--bw) solid var(--ink); background: #fff; padding: 6px; display: grid; place-items: center; }
+.logo-chip { width: 64px; height: 64px; flex: none; border: var(--bw) solid var(--ink); background: #fff; padding: 6px; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; overflow: hidden; }
 .logo-chip img { width: 100%; height: 100%; object-fit: contain; }
 .logo-chip.on-dark { background: #121316; }
 .role-head h2 { font-size: clamp(2.3rem, 4.2vw, 3.4rem); }
