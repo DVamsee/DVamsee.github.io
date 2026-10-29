@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Selected projects by Vamsee — Veggy, an agri e-commerce platform, and Taskify, a task manager.">
+    <meta name="description" content="Selected projects by Vamsee — Veggy, an agri e-commerce platform, Taskify, a task manager, tmuxr, a tmux session manager, and ScriptTrail, PR-linked data-script tracking.">
     <meta name="theme-color" content="#F1F2EE">
     <title>Projects · Vamsee</title>
     <link rel="icon" type="image/svg+xml" href="dist/img/favicon.svg">
@@ -28,33 +28,84 @@
             </div>
             <div class="panel splash-side pop">
                 <div class="ht ht-full cyan" aria-hidden="true"></div>
-                <p class="balloon tail-bl"><span>Two builds in this chapter. The source for both is on GitHub.</span></p>
+                <p class="balloon tail-bl"><span>Four builds in this chapter, from web apps to developer tooling.</span></p>
                 <a href="https://github.com/DVamsee" class="link-arrow" target="_blank" rel="noopener">github.com/DVamsee <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></a>
             </div>
         </section>
 
-        <!-- Veggy -->
-        <article class="grid spread" aria-labelledby="veggy-title">
+        <!-- ScriptTrail -->
+        <article class="grid spread" aria-labelledby="scripttrail-title">
+            <a href="scripttrail.html" class="panel flush shot hero-shot c-8 r-2 pop" aria-label="ScriptTrail — read the issue">
+                <img src="dist/img/scripttrail/13-deploy-checklist.png" alt="ScriptTrail pending-for-deploy checklist">
+                <span class="cap bl">Pending for deploy</span>
+            </a>
             <div class="panel spread-title c-4 r-2 pop">
-                <p class="cap tl">Issue #1 &middot; Veggy</p>
-                <h2 class="display" id="veggy-title"><img src="dist/img/veggy/veggy_logo.jpg" alt="">Veggy</h2>
-                <p class="kind">E-commerce &middot; consumer to consumer</p>
-                <p>An e-commerce application to market agricultural products, letting consumers buy directly from farmers.</p>
+                <div class="ht ht-br cyan" aria-hidden="true"></div>
+                <p class="cap tl">Issue #4 &middot; ScriptTrail</p>
+                <h2 class="display long" id="scripttrail-title">ScriptTrail</h2>
+                <p class="kind">Backend &middot; multi-tenant SaaS</p>
+                <p>Links the data scripts a pull request needs &mdash; backfills, fixes, seeding &mdash; to that PR, tracks each one per environment, and tells you what&rsquo;s pending at deploy time.</p>
+                <ul class="tags">
+                    <li>Django 5</li><li>DRF</li><li>Celery</li><li>Postgres RLS</li><li>React</li>
+                </ul>
                 <div class="btn-row">
-                    <a href="veggy.html" class="btn btn-ink">Read the issue <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></a>
-                    <a href="https://github.com/DVamsee/veggy.git" class="btn" target="_blank" rel="noopener">GitHub</a>
+                    <a href="scripttrail.html" class="btn btn-ink">Read the issue <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></a>
                 </div>
             </div>
-            <a href="veggy.html" class="panel flush shot hero-shot c-8 pop" aria-label="Veggy — read the issue">
-                <img src="dist/img/veggy/home.png" alt="Veggy home page">
-                <span class="cap bl">The home page</span>
+            <a href="scripttrail.html" class="panel flush shot c-4 pop tilt-l" aria-label="ScriptTrail pull request detail">
+                <img src="dist/img/scripttrail/08-pull-request-detail.png" alt="ScriptTrail pull request detail" loading="lazy">
+                <span class="cap bl">A PR&rsquo;s scripts</span>
             </a>
             <div class="panel narration yellow c-4 pop">
-                <p>Compare a product&rsquo;s quality and price against the market rate&hellip;</p>
+                <p>Deploy day asks one question: which scripts are pending for what I&rsquo;m shipping?</p>
             </div>
-            <div class="panel narration c-4 pop">
-                <div class="ht ht-full" aria-hidden="true"></div>
-                <p style="color:var(--ink)">&hellip;check what&rsquo;s available nearby, and buy straight from the farmer.</p>
+            <div class="panel narration inked c-4 pop">
+                <div class="ht ht-full" aria-hidden="true" style="--ht-c:rgba(255,255,255,.12)"></div>
+                <p style="color:#F4F4EF">Tenant isolation, enforced three times: URL, ORM and Postgres row-level security.</p>
+            </div>
+        </article>
+
+        <!-- tmuxr -->
+        <article class="grid spread" aria-labelledby="tmuxr-title">
+            <div class="panel spread-title c-4 r-2 pop">
+                <p class="cap tl">Issue #3 &middot; tmuxr</p>
+                <h2 class="display" id="tmuxr-title">tmuxr</h2>
+                <p class="kind">Developer tool &middot; Python CLI</p>
+                <p>A declarative tmux session manager. Describe your windows, directories and commands in a <code>tmuxfile.yml</code> in the repo, and one command brings the whole dev setup up.</p>
+                <ul class="tags">
+                    <li>Python</li><li>libtmux</li><li>PyPI</li><li>pytest</li>
+                </ul>
+                <div class="btn-row">
+                    <a href="tmuxr.html" class="btn btn-ink">Read the issue <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></a>
+                    <a href="https://pypi.org/project/tmuxr/" class="btn" target="_blank" rel="noopener">PyPI</a>
+                </div>
+            </div>
+            <div class="panel flush c-8 pop">
+                <div class="code"><div class="lbl"><span>tmuxfile.yml</span></div><pre>session: platform
+env_file: .env.shared
+
+windows:
+  - name: api
+    dir: ./services/api
+    cmd: go run .
+    restart: on-failure   <span class="c"># watched and re-run if it dies</span>
+
+  - name: web
+    dir: ./apps/web
+    cmd: npm run dev
+
+  - name: db
+    pre_cmd: docker-compose up -d postgres
+    cmd: pgcli -d myapp</pre></div>
+            </div>
+            <div class="panel narration yellow c-4 pop">
+                <p>Config lives in the repo. Run it from any subfolder &mdash; it walks up to find the file, like git.</p>
+            </div>
+            <div class="panel flush c-4 pop">
+                <div class="code"><div class="lbl"><span>Terminal</span></div><pre>pip install tmuxr
+tmuxr up       <span class="c"># start &amp; attach</span>
+tmuxr status   <span class="c"># managed sessions</span>
+tmuxr down     <span class="c"># tear it down</span></pre></div>
             </div>
         </article>
 
@@ -86,6 +137,31 @@
             <div class="panel narration inked c-4 pop">
                 <div class="ht ht-full" aria-hidden="true" style="--ht-c:rgba(255,255,255,.12)"></div>
                 <p style="color:#F4F4EF">Organise it. Prioritise it. Track it &mdash; alone or as a team.</p>
+            </div>
+        </article>
+
+        <!-- Veggy -->
+        <article class="grid spread" aria-labelledby="veggy-title">
+            <div class="panel spread-title c-4 r-2 pop">
+                <p class="cap tl">Issue #1 &middot; Veggy</p>
+                <h2 class="display" id="veggy-title"><img src="dist/img/veggy/veggy_logo.jpg" alt="">Veggy</h2>
+                <p class="kind">E-commerce &middot; consumer to consumer</p>
+                <p>An e-commerce application to market agricultural products, letting consumers buy directly from farmers.</p>
+                <div class="btn-row">
+                    <a href="veggy.html" class="btn btn-ink">Read the issue <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></a>
+                    <a href="https://github.com/DVamsee/veggy.git" class="btn" target="_blank" rel="noopener">GitHub</a>
+                </div>
+            </div>
+            <a href="veggy.html" class="panel flush shot hero-shot c-8 pop" aria-label="Veggy — read the issue">
+                <img src="dist/img/veggy/home.png" alt="Veggy home page">
+                <span class="cap bl">The home page</span>
+            </a>
+            <div class="panel narration yellow c-4 pop">
+                <p>Compare a product&rsquo;s quality and price against the market rate&hellip;</p>
+            </div>
+            <div class="panel narration c-4 pop">
+                <div class="ht ht-full" aria-hidden="true"></div>
+                <p style="color:var(--ink)">&hellip;check what&rsquo;s available nearby, and buy straight from the farmer.</p>
             </div>
         </article>
 

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="tmuxr — a declarative tmux session manager by Vamsee. Describe your dev setup in a tmuxfile.yml and bring it up with one command.">
+    <meta name="theme-color" content="#F1F2EE">
+    <title>tmuxr · Projects · Vamsee</title>
+    <link rel="icon" type="image/svg+xml" href="dist/img/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Bangers&family=JetBrains+Mono:wght@400;500&family=Shantell+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+    <link href="dist/site.css" rel="stylesheet">
+    <script>(function(){var t;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t})()</script>
+</head>
+<body data-page="projects" data-detail>
+
+    <div id="site-header"></div>
+
+    <main id="main" class="wrap page">
+
+        <a href="projects.html" class="link-arrow link-back" style="margin-bottom:var(--gut)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg> All projects</a>
+
+        <section class="grid" aria-labelledby="issue-title" style="margin-top:14px">
+            <div class="panel issue-cover c-5 pop">
+                <div class="ht ht-br ht-big" aria-hidden="true"></div>
+                <p class="cap tl">Projects &middot; Issue #3</p>
+                <p class="lettering quiet" style="font-size:.85rem;margin:0">Developer tool &middot; Python CLI</p>
+                <h1 class="display" id="issue-title">tmuxr</h1>
+                <p class="lede">A declarative tmux session manager. The config lives in your repo.</p>
+                <div class="btn-row">
+                    <a class="btn btn-ink" href="#install">Install it <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></a>
+                    <a class="btn" href="https://pypi.org/project/tmuxr/" target="_blank" rel="noopener">View on PyPI</a>
+                </div>
+            </div>
+            <div class="panel flush c-7 pop">
+                <div class="code"><div class="lbl"><span>tmuxfile.yml</span></div><pre>session: my-app
+
+windows:
+  - name: backend
+    dir: ./backend
+    cmd: npm run dev
+
+  - name: frontend
+    dir: ./frontend
+    cmd: npm run dev
+
+  - name: worker
+    cmd: python worker.py
+    restart: on-failure   <span class="c"># re-run if it crashes</span></pre></div>
+            </div>
+        </section>
+
+        <dl class="facts-row">
+            <div class="panel fact-cap pop"><dt class="cap tl">Type</dt><dd>Developer tool &middot; Python CLI</dd></div>
+            <div class="panel fact-cap pop"><dt class="cap tl">Runs on</dt><dd>macOS &amp; Linux &middot; Python 3.11+ &middot; tmux</dd></div>
+            <div class="panel fact-cap pop"><dt class="cap tl">Package</dt><dd><a href="https://pypi.org/project/tmuxr/" target="_blank" rel="noopener">pypi.org/project/tmuxr</a></dd></div>
+        </dl>
+
+        <section class="grid" aria-label="About the project">
+            <div class="panel story-text c-8 pop">
+                <p class="cap tl">The story</p>
+                <p>Every project I work on needs the same handful of terminals: an API server, a frontend dev server, a worker, maybe a database shell. Setting them up by hand each morning gets old fast. tmuxr lets you describe that layout once, in a <code>tmuxfile.yml</code> committed next to the code, so anyone on the team can run <code>tmuxr up</code> and get the same session &mdash; every window in the right directory, env files sourced, setup commands run, and crashed processes restarted.</p>
+            </div>
+            <div class="panel narration yellow c-4 pop">
+                <p>Write the layout once. Commit it. Run one command.</p>
+            </div>
+        </section>
+
+        <!-- Installation -->
+        <section id="install" aria-labelledby="install-title">
+            <div class="section-title">
+                <h2 class="display" id="install-title">Installation</h2>
+                <p class="cap white">Six steps &middot; about two minutes</p>
+            </div>
+            <div class="grid">
+                <div class="panel step-panel c-6 pop">
+                    <p class="cap tl">Step 1</p>
+                    <h3>Install tmux</h3>
+                    <p>tmuxr drives tmux, so it needs to be installed and on your <code>PATH</code>.</p>
+                    <div class="code"><div class="lbl"><span>Terminal</span><button type="button">Copy</button></div><pre><span class="c"># macOS</span>
+brew install tmux
+
+<span class="c"># Ubuntu / Debian</span>
+sudo apt install tmux</pre></div>
+                </div>
+                <div class="panel step-panel c-6 pop">
+                    <p class="cap tl">Step 2</p>
+                    <h3>Check your Python version</h3>
+                    <p>tmuxr needs Python 3.11 or newer.</p>
+                    <div class="code"><div class="lbl"><span>Terminal</span><button type="button">Copy</button></div><pre>python3 --version</pre></div>
+                </div>
+                <div class="panel step-panel c-6 pop">
+                    <p class="cap tl">Step 3</p>
+                    <h3>Install tmuxr from PyPI</h3>
+                    <p>Use pip, or pipx if you want the CLI in its own isolated environment.</p>
+                    <div class="code"><div class="lbl"><span>Terminal</span><button type="button">Copy</button></div><pre>pip install tmuxr
+
+<span class="c"># or, isolated</span>
+pipx install tmuxr</pre></div>
+                </div>
+                <div class="panel step-panel c-6 pop">
+                    <p class="cap tl">Step 4</p>
+                    <h3>Check it&rsquo;s on your PATH</h3>
+                    <p>Running <code>tmuxr</code> with no arguments lists the commands.</p>
+                    <div class="code"><div class="lbl"><span>Terminal</span><button type="button">Copy</button></div><pre>tmuxr --version
+tmuxr</pre></div>
+                </div>
+                <div class="panel step-panel c-6 pop">
+                    <p class="cap tl">Step 5</p>
+                    <h3>Add a tmuxfile.yml to your project root</h3>
+                    <p>Name it <code>tmuxfile.yml</code> or <code>.tmuxfile.yml</code>. Paths are resolved relative to the file, not where you run the command.</p>
+                    <div class="code"><div class="lbl"><span>tmuxfile.yml</span><button type="button">Copy</button></div><pre>session: my-app
+
+windows:
+  - name: server
+    cmd: python manage.py runserver
+    restart: on-failure
+
+  - name: shell
+    cmd: bash</pre></div>
+                </div>
+                <div class="panel step-panel c-6 pop">
+                    <p class="cap tl">Step 6</p>
+                    <h3>Bring it up</h3>
+                    <p>Run it from the project root or any subfolder &mdash; tmuxr walks up the tree to find the config, the way git finds <code>.git/</code>.</p>
+                    <div class="code"><div class="lbl"><span>Terminal</span><button type="button">Copy</button></div><pre>tmuxr up</pre></div>
+                </div>
+                <div class="panel step-panel c-12 pop">
+                    <p class="cap tl">Upgrade &amp; uninstall</p>
+                    <div class="code"><div class="lbl"><span>Terminal</span><button type="button">Copy</button></div><pre>pip install --upgrade tmuxr
+pip uninstall tmuxr</pre></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Commands -->
+        <section aria-labelledby="commands-title">
+            <div class="section-title">
+                <h2 class="display" id="commands-title">Commands</h2>
+            </div>
+            <div class="grid">
+                <div class="panel flush c-7 pop">
+                    <div class="code"><div class="lbl"><span>Terminal</span></div><pre>tmuxr up                 <span class="c"># create the session and attach</span>
+tmuxr up -d              <span class="c"># start detached</span>
+tmuxr up -f custom.yml   <span class="c"># use a different config file</span>
+tmuxr status             <span class="c"># list running tmuxr sessions</span>
+tmuxr down               <span class="c"># kill the session and its watchers</span></pre></div>
+                </div>
+                <div class="panel narration inked c-5 pop">
+                    <div class="ht ht-full" aria-hidden="true" style="--ht-c:rgba(255,255,255,.12)"></div>
+                    <p style="color:#F4F4EF"><code style="color:inherit">status</code> only shows sessions tmuxr started &mdash; it tags each one so your other tmux sessions stay out of the list.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Config reference -->
+        <section aria-labelledby="config-title">
+            <div class="section-title">
+                <h2 class="display" id="config-title">Config reference</h2>
+            </div>
+            <div class="grid">
+                <div class="panel story-text c-5 pop">
+                    <p class="cap tl">Top level</p>
+                    <div class="table-scroll">
+                        <table class="ref-table">
+                            <thead><tr><th>Field</th><th>What it does</th></tr></thead>
+                            <tbody>
+                                <tr><td>session</td><td>tmux session name. Required.</td></tr>
+                                <tr><td>env_file</td><td>A <code>.env</code> file sourced in every window.</td></tr>
+                                <tr><td>windows</td><td>The list of windows. Required.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="panel story-text c-7 pop">
+                    <p class="cap tl">Each window</p>
+                    <div class="table-scroll">
+                        <table class="ref-table">
+                            <thead><tr><th>Field</th><th>What it does</th></tr></thead>
+                            <tbody>
+                                <tr><td>name</td><td>Window name in tmux. Required.</td></tr>
+                                <tr><td>cmd</td><td>The command to run. Required.</td></tr>
+                                <tr><td>dir</td><td>Working directory, relative to the config file. Defaults to <code>.</code></td></tr>
+                                <tr><td>restart</td><td><code>never</code> (default), <code>on-failure</code> or <code>always</code>.</td></tr>
+                                <tr><td>env_file</td><td>A per-window <code>.env</code>, sourced after the global one.</td></tr>
+                                <tr><td>pre_cmd</td><td>Runs before <code>cmd</code> &mdash; activate a virtualenv, start a container.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How it works -->
+        <section aria-labelledby="how-title">
+            <div class="section-title">
+                <h2 class="display" id="how-title">How it works</h2>
+            </div>
+            <div class="grid">
+                <div class="panel step-panel c-4 pop">
+                    <p class="cap tl">1 &middot; Parse</p>
+                    <p>Reads the config, validates every field and resolves relative paths to absolute ones.</p>
+                </div>
+                <div class="panel step-panel c-4 pop">
+                    <p class="cap tl">2 &middot; Build</p>
+                    <p>Creates the tmux session through libtmux, one window per entry: <code>cd</code>, source env files, run <code>pre_cmd</code>, then <code>cmd</code>.</p>
+                </div>
+                <div class="panel step-panel c-4 pop">
+                    <p class="cap tl">3 &middot; Watch</p>
+                    <p>Windows with a restart policy get a background watcher that polls every three seconds and re-runs the setup if the process exits.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="site-footer"></div>
+
+    <script src="dist/main.js"></script>
+    <script>
+    document.querySelectorAll('.code button').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var text = btn.closest('.code').querySelector('pre').innerText;
+            var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy'; }, 1400); };
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () {});
+        });
+    });
+    </script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ScriptTrail — a multi-tenant Django service by Vamsee that links the data scripts a pull request needs to that PR and tracks them across environments.">
+    <meta name="theme-color" content="#F1F2EE">
+    <title>ScriptTrail · Projects · Vamsee</title>
+    <link rel="icon" type="image/svg+xml" href="dist/img/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Bangers&family=JetBrains+Mono:wght@400;500&family=Shantell+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+    <link href="dist/site.css" rel="stylesheet">
+    <script>(function(){var t;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t})()</script>
+</head>
+<body data-page="projects" data-detail>
+
+    <div id="site-header"></div>
+
+    <main id="main" class="wrap page">
+
+        <a href="projects.html" class="link-arrow link-back" style="margin-bottom:var(--gut)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg> All projects</a>
+
+        <section class="grid" aria-labelledby="issue-title" style="margin-top:14px">
+            <div class="panel issue-cover c-5 pop">
+                <div class="ht ht-br ht-big" aria-hidden="true"></div>
+                <p class="cap tl">Projects &middot; Issue #4</p>
+                <p class="lettering quiet" style="font-size:.85rem;margin:0">Backend &middot; multi-tenant SaaS</p>
+                <h1 class="display long" id="issue-title">ScriptTrail</h1>
+                <p class="lede">Data scripts that travel with the pull request &mdash; tracked per environment, ready at deploy time.</p>
+                <div class="btn-row">
+                    <a class="btn btn-ink" href="#shots-title">See the screens <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></a>
+                </div>
+            </div>
+            <a href="dist/img/scripttrail/13-deploy-checklist.png" class="panel flush shot c-7 pop" data-lightbox data-caption="ScriptTrail &middot; pending for deploy" style="min-height:300px">
+                <img src="dist/img/scripttrail/13-deploy-checklist.png" alt="ScriptTrail pending-for-deploy checklist">
+            </a>
+        </section>
+
+        <dl class="facts-row">
+            <div class="panel fact-cap pop"><dt class="cap tl">Type</dt><dd>Backend &middot; multi-tenant SaaS</dd></div>
+            <div class="panel fact-cap pop"><dt class="cap tl">Stack</dt><dd>Django 5 &middot; DRF &middot; Celery &middot; Postgres 16 &middot; React 18</dd></div>
+            <div class="panel fact-cap pop"><dt class="cap tl">For</dt><dd>Teams that ship data changes with their code</dd></div>
+        </dl>
+
+        <section class="grid" aria-label="About the project">
+            <div class="panel story-text c-8 pop">
+                <p class="cap tl">The story</p>
+                <p>Deploys often need more than code: a backfill after a new column, a fix-up of bad rows, seeding a config table. Those scripts usually live in a wiki page or a Slack thread, and sooner or later one gets forgotten &mdash; or run twice. ScriptTrail makes them part of the pull request. The developer declares the scripts in the PR description, ScriptTrail validates them against the PR&rsquo;s commit, and from then on tracks every script in every environment until it has run everywhere it should.</p>
+            </div>
+            <div class="panel narration yellow c-4 pop">
+                <p>Deploy day asks one question: which scripts are pending for what I&rsquo;m shipping?</p>
+            </div>
+        </section>
+
+        <section class="grid" aria-label="By the numbers" style="margin-top:var(--gut)">
+            <div class="panel fact c-3 pop yellow">
+                <p class="cap tl white">Data</p>
+                <p class="num">18</p>
+                <p>Tables across 10 Django apps</p>
+            </div>
+            <div class="panel fact c-3 pop">
+                <div class="ht ht-bottom red" aria-hidden="true"></div>
+                <p class="cap tl">Workers</p>
+                <p class="num">3</p>
+                <p>Celery queues: webhooks, GitHub, notifications</p>
+            </div>
+            <div class="panel fact c-3 pop">
+                <div class="ht ht-br" aria-hidden="true"></div>
+                <p class="cap tl">Lifecycle</p>
+                <p class="num">2</p>
+                <p>State machines: script and script run</p>
+            </div>
+            <div class="panel fact c-3 pop">
+                <p class="cap tl">Isolation</p>
+                <p class="num">3</p>
+                <p>Layers: URL, ORM, Postgres RLS</p>
+            </div>
+        </section>
+
+        <!-- How it works -->
+        <section aria-labelledby="how-title">
+            <div class="section-title">
+                <h2 class="display" id="how-title">How it works</h2>
+                <p class="cap white">From PR to production</p>
+            </div>
+            <div class="grid">
+                <div class="panel step-panel c-4 pop">
+                    <p class="cap tl">1 &middot; Declare</p>
+                    <h3>Write it in the PR</h3>
+                    <p>The developer adds a <code>scripttrail</code> YAML block to the pull request description. It&rsquo;s the only thing they write.</p>
+                </div>
+                <div class="panel step-panel c-4 pop">
+                    <p class="cap tl">2 &middot; Validate</p>
+                    <h3>Checked on every edit</h3>
+                    <p>ScriptTrail parses the block, confirms each file exists in the PR&rsquo;s commit, and reports back as a GitHub check run and a sticky comment.</p>
+                </div>
+                <div class="panel step-panel c-4 pop">
+                    <p class="cap tl">3 &middot; Freeze</p>
+                    <h3>Locked on merge</h3>
+                    <p>When the PR merges, its scripts move from draft to pending. Later changes go through the app and are audited.</p>
+                </div>
+                <div class="panel step-panel c-4 pop">
+                    <p class="cap tl">4 &middot; Ask</p>
+                    <h3>What&rsquo;s pending?</h3>
+                    <p>At deploy time the pipeline &mdash; or a person &mdash; asks what&rsquo;s pending for production at a given commit, and gets an ordered list split into pre- and post-deploy.</p>
+                </div>
+                <div class="panel step-panel c-4 pop">
+                    <p class="cap tl">5 &middot; Run &amp; record</p>
+                    <h3>One run per environment</h3>
+                    <p>Each run is recorded against its environment. Staging must pass before production, and non-idempotent scripts can&rsquo;t run twice without an override.</p>
+                </div>
+                <div class="panel step-panel c-4 pop">
+                    <p class="cap tl">6 &middot; Complete</p>
+                    <h3>Done everywhere</h3>
+                    <p>Once a script has run in every target environment it&rsquo;s marked complete. Every step lands in the audit log.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- The declaration -->
+        <section aria-labelledby="decl-title">
+            <div class="section-title">
+                <h2 class="display" id="decl-title">The declaration</h2>
+            </div>
+            <div class="grid">
+                <div class="panel flush c-7 pop">
+                    <div class="code"><div class="lbl"><span>Pull request description</span></div><pre><span class="c">&lt;!-- scripttrail:start --&gt;</span>
+requires_scripts: true
+scripts:
+  - path: scripts/data/backfill_shipment_status.py
+    type: django_command      <span class="c"># or python, sql, shell</span>
+    command: python manage.py backfill_shipment_status
+    run_when: post_deploy     <span class="c"># pre_deploy | post_deploy | manual</span>
+    order: 1
+    environments: [staging, production]
+    idempotent: true
+    estimated_duration: 15m
+    rollback: scripts/data/backfill_shipment_status_rollback.py
+<span class="c">&lt;!-- scripttrail:end --&gt;</span></pre></div>
+                </div>
+                <div class="panel story-text c-5 pop">
+                    <p class="cap tl">The rules</p>
+                    <p style="font-size:1rem;margin-bottom:12px">Everything outside the markers is ignored. Every <code>path</code> has to exist in the PR&rsquo;s head commit, <code>order</code> sets the run order within the PR, and a rollback can be kept on file.</p>
+                    <p style="font-size:1rem">No data changes? <code>requires_scripts: false</code> records that explicitly &mdash; and an org can require the block on every PR so nothing slips through.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Under the hood -->
+        <section aria-labelledby="arch-title">
+            <div class="section-title">
+                <h2 class="display" id="arch-title">Under the hood</h2>
+            </div>
+            <div class="grid">
+                <div class="panel story-text c-8 pop">
+                    <p class="cap tl">Architecture</p>
+                    <p>A Django 5 + DRF API, Celery workers on Redis, PostgreSQL 16 behind PgBouncer, and a React 18 + Vite dashboard. GitHub talks to the API through a GitHub App&rsquo;s signed webhooks, or &mdash; for firewalled setups &mdash; through a small GitHub Action. The API never calls GitHub inside a request that writes PR state; that I/O happens in workers after the transaction commits. Every write goes through a service layer that records an audit entry in the same transaction.</p>
+                </div>
+                <div class="panel narration inked c-4 pop">
+                    <div class="ht ht-full" aria-hidden="true" style="--ht-c:rgba(255,255,255,.12)"></div>
+                    <p style="color:#F4F4EF">CI asks for pending scripts and reports runs with a scoped API token.</p>
+                </div>
+                <div class="panel step-panel c-4 pop">
+                    <p class="cap tl">Isolation 1 &middot; URL</p>
+                    <p>Every org route is <code>/orgs/{org}/&hellip;</code>. A view mixin resolves the org and checks membership &mdash; a foreign org returns 404.</p>
+                </div>
+                <div class="panel step-panel c-4 pop">
+                    <p class="cap tl">Isolation 2 &middot; ORM</p>
+                    <p>Tenant models use scoped managers that filter by the org in context, and raise if there isn&rsquo;t one.</p>
+                </div>
+                <div class="panel step-panel c-4 pop yellow">
+                    <p class="cap tl white">Isolation 3 &middot; Postgres</p>
+                    <p>Row-level security is enabled and forced on every tenant table. The app&rsquo;s database role can&rsquo;t bypass it &mdash; and the tests run as that role too.</p>
+                </div>
+            </div>
+        </section>
+
+        <section aria-labelledby="shots-title">
+            <div class="section-title">
+                <h2 class="display" id="shots-title">The panels</h2>
+                <p class="cap white">Ten screens &middot; tap to enlarge</p>
+            </div>
+            <div class="gallery-grid">
+                <figure class="w4 pop"><a href="dist/img/scripttrail/03-dashboard.png" data-lightbox data-caption="Dashboard"><img src="dist/img/scripttrail/03-dashboard.png" alt="ScriptTrail dashboard" loading="lazy"></a><figcaption class="cap">Dashboard</figcaption></figure>
+                <figure class="w2 pop"><a href="dist/img/scripttrail/05-project-overview.png" data-lightbox data-caption="Promotion board"><img src="dist/img/scripttrail/05-project-overview.png" alt="ScriptTrail promotion board" loading="lazy"></a><figcaption class="cap">Promotion board</figcaption></figure>
+                <figure class="w3 pop"><a href="dist/img/scripttrail/07-pull-requests.png" data-lightbox data-caption="Pull requests"><img src="dist/img/scripttrail/07-pull-requests.png" alt="ScriptTrail pull requests list" loading="lazy"></a><figcaption class="cap">Pull requests</figcaption></figure>
+                <figure class="w3 pop"><a href="dist/img/scripttrail/08-pull-request-detail.png" data-lightbox data-caption="Pull request detail"><img src="dist/img/scripttrail/08-pull-request-detail.png" alt="ScriptTrail pull request detail" loading="lazy"></a><figcaption class="cap">Pull request detail</figcaption></figure>
+                <figure class="w6 pop"><a href="dist/img/scripttrail/13-deploy-checklist.png" data-lightbox data-caption="Pending for deploy"><img src="dist/img/scripttrail/13-deploy-checklist.png" alt="ScriptTrail pending-for-deploy checklist" loading="lazy"></a><figcaption class="cap">Pending for deploy</figcaption></figure>
+                <figure class="w2 pop"><a href="dist/img/scripttrail/10-script-detail.png" data-lightbox data-caption="Script detail"><img src="dist/img/scripttrail/10-script-detail.png" alt="ScriptTrail script detail" loading="lazy"></a><figcaption class="cap">Script detail</figcaption></figure>
+                <figure class="w2 pop"><a href="dist/img/scripttrail/11-mark-run-dialog.png" data-lightbox data-caption="Record a run"><img src="dist/img/scripttrail/11-mark-run-dialog.png" alt="ScriptTrail record run result dialog" loading="lazy"></a><figcaption class="cap">Record a run</figcaption></figure>
+                <figure class="w2 pop"><a href="dist/img/scripttrail/15-deployment-detail.png" data-lightbox data-caption="Deployment detail"><img src="dist/img/scripttrail/15-deployment-detail.png" alt="ScriptTrail deployment detail" loading="lazy"></a><figcaption class="cap">Deployment</figcaption></figure>
+                <figure class="w3 pop"><a href="dist/img/scripttrail/18-audit-log.png" data-lightbox data-caption="Audit log"><img src="dist/img/scripttrail/18-audit-log.png" alt="ScriptTrail audit log" loading="lazy"></a><figcaption class="cap">Audit log</figcaption></figure>
+                <figure class="w3 pop"><a href="dist/img/scripttrail/20-dark-mode.png" data-lightbox data-caption="Dark mode"><img src="dist/img/scripttrail/20-dark-mode.png" alt="ScriptTrail in dark mode" loading="lazy"></a><figcaption class="cap">Dark mode</figcaption></figure>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="site-footer"></div>
+
+    <script src="dist/main.js"></script>
+</body>
+</html>
