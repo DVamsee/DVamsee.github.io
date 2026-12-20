@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Learning Kubernetes on a headless M1 Mac: a single-node cluster with OrbStack, reached over Tailscale and driven from a second laptop. The concepts, the setup, and how the pieces fit.">
+    <meta name="theme-color" content="#F1F2EE">
+    <title>Kubernetes on the Headless M1 — Homelab Runbook · Vamsee</title>
+    <link rel="icon" type="image/svg+xml" href="dist/img/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Bangers&family=JetBrains+Mono:wght@400;500&family=Shantell+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+    <link href="dist/site.css" rel="stylesheet">
+    <script>(function(){var t;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t})()</script>
+</head>
+<body data-page="blog" data-detail>
+
+    <div id="site-header"></div>
+
+    <article id="main" class="post">
+
+    <!-- Post hero -->
+    <section class="post-hero wrap">
+        <a href="blog.html" class="link-arrow link-back">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
+          All posts
+        </a>
+        <div class="post-hero-grid">
+          <div class="panel title-panel pop">
+            <div class="ht ht-br" aria-hidden="true"></div>
+            <p class="cap tl">Field notes &middot; No. 02</p>
+            <p class="meta">Dec 20, 2026 &middot; Runbook + explainer &middot; ~20 min</p>
+            <h1 class="display">Code here.<br>Run it there.</h1>
+            <p class="lede">The headless M1 from <a href="blog-headless-m1-air.html">issue No.&nbsp;01</a> becomes a single-node Kubernetes cluster. I write code on a fast laptop, and the old one runs it, all over Tailscale. This post covers what Kubernetes actually does, how I set it up, and how the pieces fit. Fill in your details once and every command updates.</p>
+          </div>
+          <div class="panel art-panel yellow pop">
+            <div class="ht ht-full" aria-hidden="true" style="--ht-c:rgba(18,19,22,.18)"></div>
+            <svg class="lid-art" viewBox="0 0 400 220" role="img" aria-label="An open laptop sending commands to a closed laptop running a cluster, shown as a ship's wheel">
+              <ellipse class="shadow" cx="200" cy="186" rx="190" ry="9"/>
+              <!-- client laptop (open) -->
+              <rect class="shell" x="22" y="92" width="110" height="68"/>
+              <line class="seam" x1="34" y1="108" x2="96" y2="108"/>
+              <line class="seam" x1="34" y1="122" x2="116" y2="122"/>
+              <line class="seam" x1="34" y1="136" x2="84" y2="136"/>
+              <rect class="shell" x="10" y="160" width="134" height="12"/>
+              <!-- tunnel -->
+              <path d="M150 140 H238" fill="none" stroke="#121316" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="square"/>
+              <path d="M228 131 l11 9 -11 9" fill="none" stroke="#121316" stroke-width="3" stroke-linecap="square"/>
+              <!-- server laptop (closed) -->
+              <rect class="shell" x="248" y="138" width="140" height="22"/>
+              <line class="seam" x1="256" y1="149" x2="380" y2="149"/>
+              <rect class="shell" x="282" y="160" width="72" height="8"/>
+              <!-- helm wheel = the cluster -->
+              <g transform="translate(318 74)">
+                <circle class="pulse" cx="0" cy="0" r="9"/>
+                <circle class="pulse b" cx="0" cy="0" r="9"/>
+                <g stroke="#121316" stroke-width="4" stroke-linecap="square">
+                  <line x1="0" y1="-40" x2="0" y2="40"/><line x1="-40" y1="0" x2="40" y2="0"/>
+                  <line x1="-28" y1="-28" x2="28" y2="28"/><line x1="-28" y1="28" x2="28" y2="-28"/>
+                </g>
+                <circle cx="0" cy="0" r="27" fill="none" stroke="#121316" stroke-width="5"/>
+                <circle class="led" cx="0" cy="0" r="9"/>
+              </g>
+              <text x="200" y="210" text-anchor="middle" id="svgHost">kubectl → 100.64.0.10:26443</text>
+            </svg>
+          </div>
+        </div>
+    </section>
+
+    <div class="post-wrap wrap">
+    <nav class="post-toc" aria-label="Sections">
+      <div class="progress post-panel">
+        <strong id="pct">0%</strong>
+        <span id="count">0 of 0 steps done</span>
+        <div class="bar"><i id="barFill"></i></div>
+      </div>
+      <ol id="tocList">
+        <li><a href="#k0">Kubernetes in 5 min</a></li>
+        <li><a href="#p1">Cluster on the server <em data-sec="p1"></em></a></li>
+        <li><a href="#p2">Drive it from the client <em data-sec="p2"></em></a></li>
+        <li><a href="#p3">First workloads <em data-sec="p3"></em></a></li>
+        <li><a href="#p4">Verify <em data-sec="p4"></em></a></li>
+        <li><a href="#arch">Architecture</a></li>
+        <li><a href="#next">What&rsquo;s next</a></li>
+        <li><a href="#ops">Troubleshooting</a></li>
+      </ol>
+      <button class="reset-btn" id="resetBtn" type="button">Clear checkmarks</button>
+    </nav>
+
+    <main class="post-main">
+    <div class="config post-panel">
+      <h2 class="cap">Your machines</h2>
+      <p>Saved in this browser only. Values are highlighted in every command. The defaults are made up, so replace them with yours.</p>
+      <div class="fields">
+        <label>Server macOS username<input id="f-USER" value="ram" autocomplete="off" spellcheck="false"></label>
+        <label>Server hostname<input id="f-HOST" value="ram-machine" autocomplete="off" spellcheck="false"></label>
+        <label>Server Tailscale IP (tailscale ip -4)<input id="f-TSIP" value="100.64.0.10" autocomplete="off" spellcheck="false"></label>
+        <label>Context name for the cluster<input id="f-CTX" value="homelab" autocomplete="off" spellcheck="false"></label>
+      </div>
+    </div>
+
+    <aside class="fixes">
+      <h2 class="cap">Where this differs from the usual tutorial</h2>
+      <ul>
+        <li><b>No k3s install script.</b> <code>curl -sfL https://get.k3s.io | sh -</code> only runs on Linux. On a Mac, OrbStack already ships a single-node cluster built on k3s, so you just switch it on.</li>
+        <li><b>Downloading <code>kubectl</code> doesn&rsquo;t install Kubernetes.</b> It&rsquo;s only the client, the remote control. The cluster is a separate thing that has to run somewhere.</li>
+        <li><b>Add the Tailscale IP to the API certificate.</b> Without it, the client laptop fails with <code>x509: certificate is valid for 127.0.0.1</code>.</li>
+        <li><b>The kubeconfig goes in its own file</b> and is merged through <code>KUBECONFIG</code>, so work clusters and the homelab never overwrite each other.</li>
+        <li><b>Service ports aren&rsquo;t shared beyond the Mac by default.</b> OrbStack&rsquo;s <code>k8s.expose_services</code> has to be turned on before your other devices can reach apps.</li>
+      </ul>
+    </aside>
+
+    <!-- CONCEPTS -->
+    <section class="phase" id="k0">
+      <div class="phase-head reveal"><span class="n">00</span><h2>Kubernetes in five minutes</h2></div>
+      <p class="lede"><code>docker compose up</code> starts containers once. If one crashes at 3&nbsp;a.m., or you ship a new version, nobody does anything about it. Kubernetes is the something.</p>
+
+      <h3>The one idea: desired state</h3>
+      <p>You don&rsquo;t tell Kubernetes <em>what to do</em>. You tell it <em>what should be true</em> (&ldquo;two copies of the API, image v1.4, port 8000&rdquo;), and a set of control loops keeps working until reality matches. Everything else is built on that.</p>
+      <div class="code"><div class="lbl"><span>Every controller in Kubernetes, in pseudocode</span></div><pre>loop forever:
+    desired = read what you declared        <span class="c"># the YAML you applied</span>
+    actual  = look at what's running        <span class="c"># pods, nodes, endpoints</span>
+    if actual != desired:
+        do the smallest thing that closes the gap   <span class="c"># start, stop, replace</span></pre></div>
+      <p>So when you delete a pod by hand, a new one appears. When you change <code>image: v1.4</code> to <code>v1.5</code>, old pods are swapped for new ones gradually. <b>Deploying just means editing the declared state</b>, which is what makes push-to-deploy possible later.</p>
+
+      <h3>Who does what</h3>
+      <div class="arch">
+        <div class="tier">
+          <h4>Control plane: the brain</h4>
+          <div class="row">
+            <div class="chip">API server<small>the only front door; kubectl talks here</small></div>
+            <div class="chip">Datastore<small>etcd, or SQLite in k3s: the declared state</small></div>
+            <div class="chip">Scheduler<small>picks a node for each new pod</small></div>
+            <div class="chip">Controllers<small>the reconcile loops</small></div>
+          </div>
+        </div>
+        <div class="flow">instructions flow down &middot; status flows up</div>
+        <div class="tier">
+          <h4>Node: the muscle (here, the same Mac)</h4>
+          <div class="row">
+            <div class="chip">kubelet<small>starts and stops containers on this node</small></div>
+            <div class="chip">Container runtime<small>runs the images</small></div>
+            <div class="chip">kube-proxy<small>routes Service traffic to pods</small></div>
+          </div>
+        </div>
+      </div>
+
+      <h3>The objects you actually touch</h3>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Object</th><th>What it is</th></tr></thead>
+          <tbody>
+            <tr><td>Pod</td><td>One or more containers scheduled together. The smallest unit. Disposable.</td></tr>
+            <tr><td>Deployment</td><td>&ldquo;Keep N pods of this image running.&rdquo; Handles rolling updates and rollbacks through ReplicaSets.</td></tr>
+            <tr><td>Service</td><td>A stable name and IP in front of pods that come and go. <code>type=LoadBalancer</code> publishes it outside the cluster.</td></tr>
+            <tr><td>Ingress</td><td>HTTP routing by hostname or path to Services.</td></tr>
+            <tr><td>ConfigMap / Secret</td><td>Configuration and credentials, injected as environment variables or files.</td></tr>
+            <tr><td>Job</td><td>Runs to completion once, e.g. database migrations.</td></tr>
+            <tr><td>PersistentVolume</td><td>Disk that outlives pods, for Postgres and friends.</td></tr>
+            <tr><td>Namespace</td><td>A folder for objects. Keeps apps apart.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PHASE 1 -->
+    <section class="phase" id="p1">
+      <div class="phase-head reveal"><span class="n">01</span><h2>Cluster on the server</h2></div>
+      <p class="lede">On the old Mac, over SSH. It should already be set up as in <a href="blog-headless-m1-air.html">No.&nbsp;01</a>: no sleep, Tailscale running, OrbStack installed.</p>
+
+      <div class="step" data-id="p1-check">
+        <input type="checkbox" aria-label="Mark done">
+        <div>
+          <h3>Check what OrbStack is already running</h3>
+          <p>Turning Kubernetes on means restarting OrbStack, and that stops every container. Find out what comes back on its own first:</p>
+          <div class="code" data-tpl><div class="lbl"><span>Server</span><button type="button">Copy</button></div><pre>docker inspect -f '{{.Name}} restart={{.HostConfig.RestartPolicy.Name}}' $(docker ps -q)</pre></div>
+          <p>Containers marked <code>unless-stopped</code> or <code>always</code> restart by themselves. Anything marked <code>no</code> you&rsquo;ll need to start again afterwards.</p>
+        </div>
+      </div>
+
+      <div class="step" data-id="p1-enable">
+        <input type="checkbox" aria-label="Mark done">
+        <div>
+          <h3>Turn on Kubernetes, reachable over Tailscale</h3>
+          <div class="code" data-tpl><div class="lbl"><span>Server</span><button type="button">Copy</button></div><pre>orb config set k8s.tls_san {{TSIP}}        <span class="c"># add the Tailscale IP to the API certificate</span>
+orb config set k8s.expose_services true     <span class="c"># let other machines reach Service ports</span>
+orb config set k8s.enable true
+orb config set app.start_at_login true      <span class="c"># cluster comes back after a reboot</span>
+
+orb stop && orb start</pre></div>
+          <p><b>Why <code>tls_san</code>:</b> the API server proves who it is with a TLS certificate, and the certificate lists the addresses it&rsquo;s valid for. Out of the box that list is <code>127.0.0.1</code>. Adding your Tailscale IP lets the client laptop connect without a certificate error.</p>
+        </div>
+      </div>
+
+      <div class="step" data-id="p1-verify">
+        <input type="checkbox" aria-label="Mark done">
+        <div>
+          <h3>Say hello to the cluster</h3>
+          <div class="code" data-tpl><div class="lbl"><span>Server</span><button type="button">Copy</button></div><pre>kubectl get nodes -o wide     <span class="c"># one node, STATUS Ready</span>
+kubectl get pods -A           <span class="c"># the system pods</span>
+kubectl get storageclass      <span class="c"># local-path (default)</span></pre></div>
+          <p>You&rsquo;ll see <b>coredns</b> (the cluster&rsquo;s internal DNS, which resolves names like <code>api.myapp.svc.cluster.local</code>) and <b>local-path-provisioner</b> (creates disk space on the Mac when an app asks for storage). Kubernetes runs its own parts as pods too.</p>
+          <div class="note ok"><b>Nice side effect:</b> OrbStack&rsquo;s cluster uses the same Docker engine as your containers. An image you <code>docker build</code> on the server is usable by pods straight away, with no registry needed.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 2 -->
+    <section class="phase" id="p2">
+      <div class="phase-head reveal"><span class="n">02</span><h2>Drive it from the client</h2></div>
+      <p class="lede">From here on, everything runs on the fast laptop. <code>kubectl</code> is just an HTTPS client: every command becomes a REST call to the API server on the old Mac.</p>
+
+      <div class="step" data-id="p2-kubectl">
+        <input type="checkbox" aria-label="Mark done">
+        <div>
+          <h3>Install kubectl and check the tunnel</h3>
+          <div class="code" data-tpl><div class="lbl"><span>Client machine</span><button type="button">Copy</button></div><pre>brew install kubectl
+kubectl version --client
+tailscale ping {{TSIP}}</pre></div>
+          <p>Try to keep kubectl within one minor version of the cluster. Further apart, it prints a version skew warning.</p>
+        </div>
+      </div>
+
+      <div class="step" data-id="p2-ssh">
+        <input type="checkbox" aria-label="Mark done">
+        <div>
+          <h3>Key-based SSH (RSA)</h3>
+          <div class="code" data-tpl><div class="lbl"><span>Client machine</span><button type="button">Copy</button></div><pre>ls ~/.ssh/id_rsa.pub || ssh-keygen -t rsa -b 4096 -C "client -> {{HOST}}"
+ssh-copy-id {{USER}}@{{TSIP}}
+ssh {{USER}}@{{TSIP}} 'echo ok'</pre></div>
+          <ul>
+            <li><code>-t rsa -b 4096</code> makes a 4096-bit RSA key pair. The private key stays on this laptop; only the <code>.pub</code> half is copied to the server.</li>
+            <li><code>-C</code> is a label, so you can tell keys apart in the server&rsquo;s <code>authorized_keys</code>.</li>
+            <li>The <code>ls ||</code> guard means an existing key is never overwritten.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step" data-id="p2-kubeconfig">
+        <input type="checkbox" aria-label="Mark done">
+        <div>
+          <h3>Copy the kubeconfig and point it at Tailscale</h3>
+          <div class="code" data-tpl><div class="lbl"><span>Client machine</span><button type="button">Copy</button></div><pre>mkdir -p ~/.kube
+scp {{USER}}@{{TSIP}}:.kube/config ~/.kube/{{CTX}}.yaml
+chmod 600 ~/.kube/{{CTX}}.yaml
+
+sed -i '' \
+  -e 's#https://127.0.0.1:26443#https://{{TSIP}}:26443#' \
+  -e 's/orbstack/{{CTX}}/g' \
+  ~/.kube/{{CTX}}.yaml</pre></div>
+          <p>A kubeconfig answers three questions:</p>
+          <div class="choice">
+            <div><b>Where?</b><code>clusters:</code> the API server address, plus the CA certificate used to trust it.</div>
+            <div><b>Who?</b><code>users:</code> your client certificate and key. This is your login.</div>
+            <div><b>Which?</b><code>contexts:</code> a named &ldquo;this user on this cluster&rdquo; pair you can switch between.</div>
+          </div>
+          <p>The <code>sed</code> does two things. It swaps <code>127.0.0.1</code> (which from this laptop would mean <em>this</em> laptop) for the server&rsquo;s Tailscale IP, and it renames OrbStack&rsquo;s generic <code>orbstack</code> names so they can&rsquo;t clash with a local OrbStack cluster.</p>
+          <div class="note bad"><b>This file is a password.</b> Whoever has it has full admin control of the cluster. Keep it <code>chmod 600</code>, never commit it, and never paste it into a chat or a blog post.</div>
+        </div>
+      </div>
+
+      <div class="step" data-id="p2-context">
+        <input type="checkbox" aria-label="Mark done">
+        <div>
+          <h3>Merge it in and switch to it</h3>
+          <div class="code" data-tpl><div class="lbl"><span>Client machine</span><button type="button">Copy</button></div><pre>echo 'export KUBECONFIG="$HOME/.kube/config:$HOME/.kube/{{CTX}}.yaml"' >> ~/.zshrc
+echo 'source <(kubectl completion zsh)' >> ~/.zshrc
+echo "alias kh='kubectl --context {{CTX}}'" >> ~/.zshrc
+source ~/.zshrc
+
+kubectl config get-contexts
+kubectl config use-context {{CTX}}
+kubectl get nodes</pre></div>
+          <p><code>KUBECONFIG</code> is a colon-separated list, and kubectl merges every file in it. Tab completion helps a lot (pod names are long and random), and the <code>kh</code> alias always targets the homelab, whatever context is active.</p>
+          <div class="note warn"><b>Habit:</b> run <code>kubectl config current-context</code> before anything destructive. Deleting from the wrong cluster is the classic accident.</div>
+        </div>
+      </div>
+
+      <div class="step" data-id="p2-k9s">
+        <input type="checkbox" aria-label="Mark done">
+        <div>
+          <h3>Optional: watch it live with k9s <span class="tag new">Recommended</span></h3>
+          <div class="code" data-tpl><div class="lbl"><span>Client machine</span><button type="button">Copy</button></div><pre>brew install k9s
+k9s --context {{CTX}}</pre></div>
+          <p>A terminal dashboard where you can watch pods appear, crash and get replaced. Useful while learning, because the reconcile loop happens right in front of you. <code>:pods</code>, <code>:deploy</code>, <code>:svc</code> switch views; <code>l</code> shows logs, <code>d</code> describes, <code>?</code> shows help.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 3 -->
+    <section class="phase" id="p3">
+      <div class="phase-head reveal"><span class="n">03</span><h2>First workloads</h2></div>
+      <p class="lede">The fastest way to understand Kubernetes is to break things and watch it fix them. Keep k9s open in a second window.</p>
+
+      <div class="step" data-id="p3-pod">
+        <input type="checkbox" aria-label="Mark done">
+        <div>
+          <h3>A bare Pod, which nobody looks after</h3>
+          <div class="code" data-tpl><div class="lbl"><span>Client machine</span><button type="button">Copy</button></div><pre>kubectl run hello --image=nginx:alpine
+kubectl get pods -w              <span class="c"># Pending → ContainerCreating → Running, Ctrl-C to stop</span>
+kubectl describe pod hello       <span class="c"># read the Events at the bottom</span>
+kubectl delete pod hello
+kubectl get pods                 <span class="c"># gone, and nothing brings it back</span></pre></div>
+          <p>The Events show the pipeline: <b>Scheduled</b> (the scheduler picked a node), <b>Pulling</b> (fetching the image), <b>Created</b>, <b>Started</b> (the kubelet launched the container). Nobody declared that this pod should exist, so nobody recreates it.</p>
+        </div>
+      </div>
+
+      <div class="step" data-id="p3-deploy">
+        <input type="checkbox" aria-label="Mark done">
+        <div>
+          <h3>A Deployment heals itself</h3>
+          <div class="code" data-tpl><div class="lbl"><span>Client machine</span><button type="button">Copy</button></div><pre>kubectl create deployment web --image=nginx:alpine --replicas=2
+kubectl get deploy,replicaset,pods
+
+kubectl delete pod &lt;one-of-the-web-pods&gt;
+kubectl get pods                 <span class="c"># a replacement has already appeared</span></pre></div>
+          <p>Three layers: the <b>Deployment</b> owns a <b>ReplicaSet</b>, which keeps 2 <b>Pods</b> alive. You declared 2, reality briefly had 1, and a controller closed the gap. That&rsquo;s the pseudocode loop from section 00, actually running.</p>
+        </div>
+      </div>
+
+      <div class="step" data-id="p3-rollout">
+        <input type="checkbox" aria-label="Mark done">
+        <div>
+          <h3>Scale, roll out, roll back</h3>
+          <div class="code" data-tpl><div class="lbl"><span>Client machine</span><button type="button">Copy</button></div><pre>kubectl scale deployment web --replicas=4
+kubectl set image deployment/web nginx=nginx:1.27-alpine
+kubectl rollout status deployment/web
+kubectl get replicaset           <span class="c"># old one at 0, new one at 4</span>
+kubectl rollout undo deployment/web</pre></div>
+          <p>A rolling update creates a new ReplicaSet and shifts pods across a few at a time, so the app never goes fully down. The old ReplicaSet is kept at zero, which is why rolling back is instant.</p>
+        </div>
+      </div>
+
+      <div class="step" data-id="p3-svc">
+        <input type="checkbox" aria-label="Mark done">
+        <div>
+          <h3>Publish it with a Service</h3>
+          <div class="code" data-tpl><div class="lbl"><span>Client machine</span><button type="button">Copy</button></div><pre>kubectl expose deployment web --type=LoadBalancer --port=8099 --target-port=80
+sleep 5
+curl -I http://{{TSIP}}:8099
+
+kubectl get deployment web -o yaml | less   <span class="c"># the real object your one-liner created</span>
+kubectl delete service,deployment web</pre></div>
+          <p><code>--port</code> is what you connect to; <code>--target-port</code> is what nginx listens on inside the pod. The Service load-balances across all four replicas, and its address stays fixed while the pods behind it come and go.</p>
+          <div class="note warn"><b>Give it a few seconds.</b> OrbStack takes a moment to open the port. An immediate <code>curl</code> can fail even when everything is fine.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 4 -->
+    <section class="phase" id="p4">
+      <div class="phase-head reveal"><span class="n">04</span><h2>Verify before you walk away</h2></div>
+      <p class="lede">Do this with the server in front of you, once.</p>
+
+      <div class="step" data-id="p4-reboot">
+        <input type="checkbox" aria-label="Mark done">
+        <div>
+          <h3>Reboot test</h3>
+          <div class="code" data-tpl><div class="lbl"><span>Server</span><button type="button">Copy</button></div><pre>sudo reboot</pre></div>
+          <p>Close the lid. After a couple of minutes, from the client:</p>
+          <div class="code" data-tpl><div class="lbl"><span>Client machine</span><button type="button">Copy</button></div><pre>tailscale ping {{TSIP}}
+kubectl --context {{CTX}} get nodes
+kubectl --context {{CTX}} get pods -A</pre></div>
+          <div class="note ok">Pass = ping replies, the node shows <code>Ready</code>, and the system pods are <code>Running</code>. The cluster came back without you touching the server.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARCH -->
+    <section class="phase" id="arch">
+      <div class="phase-head reveal"><span class="n">&mdash;</span><h2>How it fits together</h2></div>
+      <p class="lede">Green is reachable only from your tailnet. Nothing here is public; no router ports are open.</p>
+      <div class="arch">
+        <div class="tier">
+          <h4>Client laptop (where I write code)</h4>
+          <div class="row">
+            <div class="chip priv">kubectl / k9s<small>kubeconfig context: {{CTX}}</small></div>
+            <div class="chip priv">Browser<small>http://{{TSIP}}:&lt;service-port&gt;</small></div>
+            <div class="chip priv">SSH<small>RSA key, for admin chores</small></div>
+          </div>
+        </div>
+        <div class="flow">WireGuard tunnel via Tailscale &middot; private to the tailnet</div>
+        <div class="tier">
+          <h4>Old M1 Mac: entry points</h4>
+          <div class="row">
+            <div class="chip priv">Kubernetes API<small>:26443 · mutual TLS · cert includes the Tailscale IP</small></div>
+            <div class="chip priv">LoadBalancer Services<small>exposed by OrbStack on the host</small></div>
+            <div class="chip priv">sshd<small>:22</small></div>
+          </div>
+        </div>
+        <div class="flow">OrbStack&rsquo;s lightweight Linux VM</div>
+        <div class="tier">
+          <h4>Single-node cluster (k3s-based, inside OrbStack)</h4>
+          <div class="row">
+            <div class="chip">Control plane<small>API server · scheduler · controllers · datastore</small></div>
+            <div class="chip">Node<small>kubelet · Docker engine as runtime</small></div>
+            <div class="chip">kube-system<small>coredns · local-path-provisioner</small></div>
+            <div class="chip">Your namespaces<small>Deployments · Services · Jobs</small></div>
+          </div>
+        </div>
+        <div class="flow">all on one machine</div>
+        <div class="tier">
+          <h4>The Mac</h4>
+          <div class="row">
+            <div class="chip">macOS host<small>no sleep · OrbStack starts at login</small></div>
+            <div class="chip">Plain Docker containers<small>older compose apps live alongside</small></div>
+            <div class="chip">Disk<small>PersistentVolumes via local-path</small></div>
+          </div>
+        </div>
+      </div>
+
+      <h3>What happens when you run <code>kubectl apply</code></h3>
+      <ol>
+        <li><b>kubectl</b> reads your kubeconfig, opens HTTPS to <code>{{TSIP}}:26443</code> through the Tailscale tunnel, and presents its client certificate.</li>
+        <li><b>The API server</b> checks who you are (authentication), whether you&rsquo;re allowed (authorization), and whether the object is valid (admission). Then it saves the object to the datastore.</li>
+        <li><b>The Deployment controller</b> sees a new or changed Deployment and creates or updates a ReplicaSet.</li>
+        <li><b>The ReplicaSet controller</b> sees too few Pods and creates Pod objects. At this point they have no node.</li>
+        <li><b>The scheduler</b> assigns each pending Pod to a node. There&rsquo;s only one here, so the choice is easy.</li>
+        <li><b>The kubelet</b> on that node sees Pods assigned to it, has the container runtime pull the image and start the containers, then reports status back up.</li>
+        <li><b>The Service</b>&rsquo;s endpoints update to include the new Pods&rsquo; IPs, and traffic starts reaching them.</li>
+      </ol>
+      <p>Each step only watches the API server and reacts. No component calls another directly, which is why any piece can crash and catch up later.</p>
+    </section>
+
+    <!-- NEXT -->
+    <section class="phase" id="next">
+      <div class="phase-head reveal"><span class="n">&rarr;</span><h2>What&rsquo;s next: push to deploy</h2></div>
+      <p class="lede">The reason for all this. Not built yet; this is the plan for the next issue.</p>
+      <div class="arch">
+        <div class="tier">
+          <h4>1 &middot; Client laptop</h4>
+          <div class="row"><div class="chip">git push to a deploy branch</div></div>
+        </div>
+        <div class="flow">GitHub Actions</div>
+        <div class="tier">
+          <h4>2 &middot; CI</h4>
+          <div class="row">
+            <div class="chip">Build images<small>tagged with the commit SHA</small></div>
+            <div class="chip">Push to a registry<small>e.g. GHCR</small></div>
+            <div class="chip">Bump the image tag<small>in a Kustomize overlay, committed back</small></div>
+          </div>
+        </div>
+        <div class="flow">pulled from inside the cluster, no inbound ports</div>
+        <div class="tier">
+          <h4>3 &middot; Argo CD on the old Mac</h4>
+          <div class="row">
+            <div class="chip priv">Watches the repo<small>sees the new tag</small></div>
+            <div class="chip priv">Applies the manifests<small>Kubernetes rolls out the new pods</small></div>
+          </div>
+        </div>
+      </div>
+      <p style="margin-top:14px">It&rsquo;s the same reconcile loop one level up. Git holds the declared state, and Argo CD keeps the cluster matching it. Because the cluster <em>pulls</em> from GitHub, nothing on the home network has to accept connections from the internet.</p>
+    </section>
+
+    <!-- OPS -->
+    <section class="phase" id="ops">
+      <div class="phase-head reveal"><span class="n">&mdash;</span><h2>Troubleshooting</h2></div>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Symptom</th><th>Likely cause &middot; fix</th></tr></thead>
+          <tbody>
+            <tr><td><code>dial tcp …:26443: i/o timeout</code></td><td>Tailscale down on one side, or the server is asleep. <code>tailscale ping</code> it.</td></tr>
+            <tr><td><code>connection refused</code> on 26443</td><td>OrbStack or its Kubernetes isn&rsquo;t running. On the server: <code>orb status</code>, <code>orb config show | grep k8s</code>.</td></tr>
+            <tr><td><code>x509: certificate is valid for …</code></td><td>Tailscale IP missing from the certificate. Set <code>k8s.tls_san</code>, then <code>orb stop &amp;&amp; orb start</code>.</td></tr>
+            <tr><td><code>Unauthorized</code></td><td>The cluster was reset, so its certificates changed. Copy the kubeconfig again (step 02).</td></tr>
+            <tr><td><code>localhost:8080 was refused</code></td><td>kubectl found no config. Check <code>echo $KUBECONFIG</code>.</td></tr>
+            <tr><td>Service works on the server, not the client</td><td><code>k8s.expose_services</code> is off, or the port isn&rsquo;t open yet. Wait a few seconds.</td></tr>
+            <tr><td><code>version skew</code> warning</td><td>kubectl is more than one minor version from the cluster. <code>brew upgrade kubectl</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+      <p class="post-note">Checkmarks and your machine details are stored only in this browser.</p>
+    </main>
+    </div>
+
+    </article>
+
+    <div id="site-footer"></div>
+
+    <script src="dist/main.js"></script>
+<script>
+(function(){
+  var KEYS=["USER","HOST","TSIP","CTX"];
+  var STORE_CFG="k8shl-config", STORE_DONE="k8shl-done";
+  var RE=/\{\{(USER|HOST|TSIP|CTX)\}\}/g;
+  function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+  function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+
+  var cfg=load(STORE_CFG,{});
+  KEYS.forEach(function(k){var el=document.getElementById("f-"+k);if(cfg[k])el.value=cfg[k];});
+
+  // stash original templates
+  var blocks=[].slice.call(document.querySelectorAll(".code[data-tpl] pre"));
+  blocks.forEach(function(pre){pre.dataset.src=pre.innerHTML;});
+  var inline=[].slice.call(document.querySelectorAll(".step h3, .step p, .step li, .chip small, #arch li"));
+  inline.forEach(function(n){if(n.innerHTML.indexOf("{{")>-1)n.dataset.src=n.innerHTML;});
+
+  function vals(){var o={};KEYS.forEach(function(k){o[k]=document.getElementById("f-"+k).value.trim()||k.toLowerCase();});return o;}
+  function render(){
+    var v=vals();
+    blocks.forEach(function(pre){
+      pre.innerHTML=pre.dataset.src.replace(RE,function(_,k){return '<span class="v">'+esc(v[k])+'</span>';});
+    });
+    inline.forEach(function(n){
+      if(!n.dataset.src)return;
+      n.innerHTML=n.dataset.src.replace(RE,function(_,k){return esc(v[k]);});
+    });
+    document.getElementById("svgHost").textContent="kubectl \u2192 "+v.TSIP+":26443";
+  }
+  KEYS.forEach(function(k){
+    document.getElementById("f-"+k).addEventListener("input",function(){
+      var o={};KEYS.forEach(function(x){o[x]=document.getElementById("f-"+x).value;});save(STORE_CFG,o);render();
+    });
+  });
+  render();
+
+  // copy buttons
+  document.querySelectorAll(".code button").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var text=btn.closest(".code").querySelector("pre").innerText;
+      var done=function(){btn.textContent="Copied";setTimeout(function(){btn.textContent="Copy"},1400);};
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback(text);done();});}
+      else{fallback(text);done();}
+    });
+  });
+  function fallback(t){var ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}document.body.removeChild(ta);}
+
+  // progress
+  var doneMap=load(STORE_DONE,{});
+  var steps=[].slice.call(document.querySelectorAll(".step"));
+  function updateProgress(){
+    var total=steps.length,n=0,sec={};
+    steps.forEach(function(s){
+      var id=s.closest("section").id; sec[id]=sec[id]||[0,0]; sec[id][1]++;
+      if(doneMap[s.dataset.id]){n++;sec[id][0]++;}
+    });
+    var pct=Math.round(n/total*100);
+    document.getElementById("pct").textContent=pct+"%";
+    document.getElementById("count").textContent=n+" of "+total+" steps done";
+    document.getElementById("barFill").style.width=pct+"%";
+    document.querySelectorAll("[data-sec]").forEach(function(em){
+      var s=sec[em.dataset.sec]; if(!s)return;
+      em.textContent=s[0]+"/"+s[1];
+      em.parentElement.classList.toggle("done",s[0]===s[1]);
+    });
+  }
+  steps.forEach(function(s){
+    var cb=s.querySelector("input[type=checkbox]");
+    cb.checked=!!doneMap[s.dataset.id]; s.classList.toggle("checked",cb.checked);
+    cb.addEventListener("change",function(){
+      doneMap[s.dataset.id]=cb.checked; s.classList.toggle("checked",cb.checked); save(STORE_DONE,doneMap); updateProgress();
+    });
+  });
+  document.getElementById("resetBtn").addEventListener("click",function(){
+    doneMap={};save(STORE_DONE,doneMap);
+    steps.forEach(function(s){s.querySelector("input").checked=false;s.classList.remove("checked");});
+    updateProgress();
+  });
+  updateProgress();
+})();
+</script>
+</body>
+</html>
